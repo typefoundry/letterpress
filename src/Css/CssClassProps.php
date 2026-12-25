@@ -538,7 +538,7 @@ final class CssClassProps
                 if ('(' === $token) {
                     $value = $parse(0);
 
-                    // @phpstan-ignore nullCoalesce.offset (the expression may end before its closing parenthesis)
+                    // The expression may end before its closing parenthesis
                     return ')' === ($tokens[$position++] ?? null) ? $value : null;
                 }
                 if ('-' === $token) {

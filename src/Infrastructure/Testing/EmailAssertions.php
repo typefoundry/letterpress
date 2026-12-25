@@ -88,19 +88,16 @@ trait EmailAssertions
     {
         preg_match_all('#<a\b[^>]*\shref="([^"]*)"[^>]*>(.*?)</a>#is', $email->html, $links, \PREG_SET_ORDER);
 
+        $isFound = false;
         $found = [];
         foreach ($links as [, $href, $content]) {
             $href = html_entity_decode($href, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
             $content = self::normalizeSpaces(html_entity_decode(strip_tags($content), \ENT_QUOTES | \ENT_HTML5, 'UTF-8'));
-            if ($href === $url && (null === $text || $content === $text)) {
-                Assert::assertSame($url, $href);
-
-                return;
-            }
+            $isFound = $isFound || ($href === $url && (null === $text || $content === $text));
             $found[] = \sprintf('"%s" → %s', $content, $href);
         }
 
-        Assert::fail(\sprintf(
+        Assert::assertTrue($isFound, \sprintf(
             "No link to %s%s, the links:\n%s",
             $url,
             null !== $text ? \sprintf(' with the text "%s"', $text) : '',

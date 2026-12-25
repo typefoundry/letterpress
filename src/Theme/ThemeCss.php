@@ -218,7 +218,7 @@ final class ThemeCss
             $depth = 0;
             for ($j = $i; $j < $length; ++$j) {
                 $depth += match ($css[$j]) {
-                    '{' => 1, '}' => -1, default => 0
+                    '{' => 1, '}' => -1, default => 0,
                 };
                 if (0 === $depth) {
                     break;

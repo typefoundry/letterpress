@@ -14,6 +14,20 @@ final class CssInlinerQuotesTest extends TestCase
         self::assertStringContainsString('<p class="track" style="font-family: \'Courier New\',monospace; color: #18181b;">a</p>', $html);
     }
 
+    /**
+     * The quotes as each version of libxml writes them.
+     */
+    public function testTheQuotesOfAStyleWhateverTheVersionOfLibxml(): void
+    {
+        $expected = '<p style="font-family: \'Courier New\',monospace">a</p>';
+
+        self::assertSame($expected, CssInliner::doubleQuotedStyles('<p style=\'font-family: "Courier New",monospace\'>a</p>'));
+        self::assertSame($expected, CssInliner::doubleQuotedStyles('<p style="font-family: &quot;Courier New&quot;,monospace">a</p>'));
+
+        $both = '<p style="font-family: &quot;It\'s&quot;">a</p>';
+        self::assertSame($both, CssInliner::doubleQuotedStyles($both));
+    }
+
     public function testMsoLineHeightRuleBeforeALineHeightInPx(): void
     {
         $html = (new CssInliner())->inline('<p class="a">a</p><p class="b">b</p><div style="height: 4px">c</div>', '.a { font-size: 16px; line-height: 24px; } .b { line-height: 1.5; }');

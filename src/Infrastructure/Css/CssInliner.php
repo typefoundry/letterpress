@@ -47,13 +47,14 @@ final class CssInliner
     /**
      * style='font-family: "Courier New"' → style="font-family: 'Courier New'": the DOM writes an attribute with a
      * double quote in single quotes, and the new Outlook (Outlook on the web) loses the class rules of such a tag (its
-     * dark mode). A value with both quotes stays as it is.
+     * dark mode). Some versions of libxml write style="font-family: &quot;Courier New&quot;" instead: the same result.
+     * A value with both quotes stays as it is.
      */
     public static function doubleQuotedStyles(string $html): string
     {
         return (string) preg_replace_callback(
-            "/(\\sstyle\\s*=\\s*)'([^']*)'/i",
-            static fn (array $m): string => $m[1].'"'.str_replace('"', "'", $m[2]).'"',
+            "/(\\sstyle\\s*=\\s*)(?:'([^']*)'|\"([^\"']*&quot;[^\"']*)\")/i",
+            static fn (array $m): string => $m[1].'"'.str_replace(['"', '&quot;'], "'", $m[3] ?? $m[2]).'"',
             $html,
         );
     }
