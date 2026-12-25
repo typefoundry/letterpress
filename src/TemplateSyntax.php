@@ -3,9 +3,9 @@
 namespace Typefoundry\Letterpress;
 
 /**
- * Template engine of the built e-mail: simple, Velocity and Liquid are the values of the "template_engine" parameter of
- * the API of Unisender Go, the others the languages of Amazon SES, Postmark, Mailchimp. Its constructions are
- * kept intact while the CSS is inlined, the sending service fills them in.
+ * Template engine of the built e-mail, the language of the substitutions of a mail service: simple, Velocity, Liquid, and
+ * the ones of Amazon SES, Postmark, Mailchimp. Its constructions are kept intact while the CSS is inlined, the sending
+ * service fills them in.
  */
 enum TemplateSyntax: string
 {

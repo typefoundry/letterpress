@@ -24,7 +24,7 @@
         "phpstan/phpstan-phpunit": "^2.0",
         "phpunit/phpunit": "^11.5 || ^12.1",
         "psr/cache": "^2.0 || ^3.0",
-        "symfony/cache": "^6.4 || ^7.0",
+        "symfony/cache": "^6.4 || ^7.0 || ^8.0",
         "tailwindphp/tailwindphp": "^1.8"
     },
     "suggest": {

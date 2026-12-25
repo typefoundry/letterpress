@@ -47,7 +47,7 @@ final class EmailLinterTest extends TestCase
      */
     public static function provideUnsubscribeLinks(): iterable
     {
-        yield 'unisender' => [TemplateSyntax::VELOCITY, '<a href="${UnsubscribeUrl}">x</a>'];
+        yield 'velocity' => [TemplateSyntax::VELOCITY, '<a href="${UnsubscribeUrl}">x</a>'];
         yield 'amazon ses' => [TemplateSyntax::HANDLEBARS, '<a href="{{amazonSESUnsubscribeUrl}}">x</a>'];
         yield 'postmark' => [TemplateSyntax::MUSTACHE, '<a href="{{{ pm:unsubscribe }}}">x</a>'];
         yield 'mailchimp' => [TemplateSyntax::MAILCHIMP, '<a href="*|UNSUB|*">x</a>'];

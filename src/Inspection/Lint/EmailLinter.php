@@ -403,7 +403,7 @@ final class EmailLinter
     }
 
     /**
-     * The unsubscribe link of the mail service the e-mail is built for: ${UnsubscribeUrl} of Unisender Go,
+     * The unsubscribe link of the mail service the e-mail is built for: ${UnsubscribeUrl} in Velocity,
      * {{amazonSESUnsubscribeUrl}} of Amazon SES, {{{ pm:unsubscribe }}} of Postmark, *|UNSUB|* of Mailchimp.
      */
     private static function unsubscribePattern(TemplateSyntax $syntax): string

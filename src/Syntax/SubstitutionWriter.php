@@ -60,8 +60,8 @@ final class SubstitutionWriter
     }
 
     /**
-     * The address the mail service puts the unsubscribe link of the recipient in. Without it in the HTML Unisender Go adds
-     * its own unsubscribe block at the end of the e-mail. "none" takes the Velocity form, as Unisender Go does.
+     * The address the mail service puts the unsubscribe link of the recipient in. Without it in the HTML some
+     * services add their own unsubscribe block at the end of the e-mail. "none" takes the Velocity form.
      * Handlebars: the one of Amazon SES (the list management of its API v2); Mustache: the one of Postmark; Mailchimp:
      * *|UNSUB|*.
      */
