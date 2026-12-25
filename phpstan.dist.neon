@@ -1,0 +1,12 @@
+parameters:
+    # The lowest PHP of the package: the functions and the syntax of a later one are errors
+    phpVersion: 80200
+    level: 6
+    paths:
+        - src
+        - tests
+    ignoreErrors:
+        # "@media (…)" in the text of a doc comment is not a tag
+        - '#^PHPDoc tag @media has invalid value#'
+includes:
+    - vendor/phpstan/phpstan-phpunit/extension.neon

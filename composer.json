@@ -1,0 +1,66 @@
+{
+    "name": "typefoundry/letterpress",
+    "description": "The core of Letterpress, HTML e-mails of components, independent of the template engine: CSS inlining, CSS frameworks (Tailwind), themes as CSS, Outlook-safe component props, the text version, checks of e-mails (lint, compatibility, accessibility, links, spam)",
+    "type": "library",
+    "keywords": [
+        "email",
+        "components",
+        "css-inliner",
+        "tailwind",
+        "mail"
+    ],
+    "license": "MIT",
+    "version": "1.0.0",
+    "require": {
+        "php": "^8.2",
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "league/commonmark": "^2.4",
+        "pelago/emogrifier": "^8.3"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.75",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "phpunit/phpunit": "^11.5 || ^12.1",
+        "psr/cache": "^2.0 || ^3.0",
+        "symfony/cache": "^6.4 || ^7.0",
+        "tailwindphp/tailwindphp": "^1.8"
+    },
+    "suggest": {
+        "tailwindphp/tailwindphp": "Tailwind utility classes in e-mail templates, see Infrastructure\\Css\\Tailwind\\TailwindCssProvider",
+        "psr/cache": "Infrastructure\\Cache\\RenderCache: the built e-mails and the CSS of Tailwind in a PSR-6 pool",
+        "phpunit/phpunit": "Infrastructure\\Testing\\EmailAssertions"
+    },
+    "autoload": {
+        "psr-4": {
+            "Typefoundry\\Letterpress\\": "src/"
+        },
+        "files": [
+            "src/functions.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Typefoundry\\Letterpress\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true,
+        "platform": {
+            "php": "8.2.0"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "phpstan": "phpstan analyse --memory-limit=1G",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix",
+        "check": [
+            "@cs",
+            "@phpstan",
+            "@test"
+        ]
+    }
+}

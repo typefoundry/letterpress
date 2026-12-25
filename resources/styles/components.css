@@ -1,0 +1,59 @@
+/*
+ * The fixed defaults of the built-in components: the structure. Colors, fonts and sizes come from the theme
+ * (Theme::css()), inlined after this file; the stylesheets of the application come last and override both:
+ * a rule of the same specificity (.title { font-size: 24px; } on <twig:Heading class="title">) wins.
+ */
+
+.lp-body { margin: 0; padding: 0; width: 100%; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+.lp-body-table { border-collapse: collapse; }
+
+.lp-container { width: 100%; }
+.lp-section { width: 100%; }
+/* The space between the inline-block columns; not the table of the columns side by side on phones */
+div.lp-row { font-size: 0; }
+/* The table of the columns side by side on phones; a class of the row (w-[370px]) changes it */
+.lp-row-table { width: 100%; table-layout: fixed; }
+.lp-column { vertical-align: top; }
+
+.lp-heading { margin: 0; }
+/* The sizes of .lp-h1...lp-h6: the headings of the theme */
+
+.lp-text { margin: 16px 0; }
+
+.lp-link { text-decoration: none; }
+
+.lp-img { display: block; outline: none; border: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+.lp-img-link { text-decoration: none; }
+
+.lp-hr { width: 100%; margin: 16px 0; border: 0; }
+
+.lp-button-table { border-collapse: separate; }
+.lp-button { display: inline-block; max-width: 100%; line-height: 120%; text-decoration: none; }
+
+.lp-code-inline {
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-family: Menlo, Consolas, 'Courier New', monospace;
+    font-size: 90%;
+}
+
+.lp-code-block {
+    margin: 16px 0;
+    padding: 16px;
+    border-radius: 6px;
+    font-family: Menlo, Consolas, 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 20px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* <twig:Markdown> */
+.lp-markdown blockquote { margin: 16px 0; padding: 0 16px; border-left: 4px solid; }
+.lp-markdown ul, .lp-markdown ol { margin: 16px 0; padding-left: 24px; }
+.lp-markdown li { margin: 4px 0; }
+.lp-markdown table { border-collapse: collapse; margin: 16px 0; }
+.lp-markdown th, .lp-markdown td { padding: 6px 12px; border: 1px solid; text-align: left; }
+
+/* A text or a divider in a box with a gap: the gap is the space around it; after the rules of the components */
+.lp-flush { margin: 0; }
