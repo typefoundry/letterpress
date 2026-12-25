@@ -2,7 +2,38 @@
 
 [![CI](https://github.com/typefoundry/letterpress/actions/workflows/ci.yml/badge.svg)](https://github.com/typefoundry/letterpress/actions/workflows/ci.yml) [![PHPStan level 6](https://img.shields.io/badge/PHPStan-level%206-brightgreen.svg)](phpstan.dist.neon) [![PHP 8.2 | 8.3 | 8.4](https://img.shields.io/badge/PHP-8.2%20%7C%208.3%20%7C%208.4-777BB4.svg?logo=php&logoColor=white)](composer.json)
 
-The engine-independent core of e-mail components. A template engine adapter renders the template, and this
+HTML emails as components, for Twig and Blade. The idea is the one of React Email, in PHP: you write `<Button>` and
+`<Section>`, and Letterpress writes the tables and inline styles that Outlook and Gmail need, with a text version.
+
+**[See 34 emails with their Twig and Blade code](https://typefoundry.github.io/letterpress-preview/)**
+
+[![A demo email beside its Twig code](https://typefoundry.github.io/letterpress-preview/screenshot.png)](https://typefoundry.github.io/letterpress-preview/)
+
+```twig
+<Html>
+    <Body>
+        <Container>
+            <Heading>Welcome, {{ name }}!</Heading>
+            <Button :href="url">Open the dashboard</Button>
+        </Container>
+    </Body>
+</Html>
+```
+
+## Which package to install
+
+| You use | Install | Documentation |
+|---|---|---|
+| Symfony | `composer require typefoundry/letterpress-bundle` | [Twig](https://typefoundry.github.io/letterpress-twig-docs/) |
+| Laravel | `composer require typefoundry/letterpress-laravel` | [Blade](https://typefoundry.github.io/letterpress-blade-docs/) |
+| Twig without a framework | `composer require typefoundry/letterpress-twig` | [Twig](https://typefoundry.github.io/letterpress-twig-docs/) |
+| Blade without a framework | `composer require typefoundry/letterpress-blade` | [Blade](https://typefoundry.github.io/letterpress-blade-docs/) |
+
+An independent open source package, not affiliated with React Email, Symfony, Twig or Laravel.
+
+## This package: the core
+
+You do not install it yourself, the packages above bring it. A template engine adapter renders the template, and this
 package does everything after that:
 
 - **CSS**: stylesheets, themes, Tailwind (`Infrastructure\Css\Tailwind\TailwindCssProvider`), inlining
