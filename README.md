@@ -5,9 +5,9 @@
 HTML emails as components, for Twig and Blade. The idea is the one of React Email, in PHP: you write `<Button>` and
 `<Section>`, and Letterpress writes the tables and inline styles that Outlook and Gmail need, with a text version.
 
-**[See 34 emails with their Twig and Blade code](https://typefoundry.github.io/letterpress-preview/)**
+**What it does, with examples: [for Symfony](https://typefoundry.github.io/letterpress-preview/symfony/), [for Laravel](https://typefoundry.github.io/letterpress-preview/laravel/)**
 
-[![A demo email beside its Twig code](https://typefoundry.github.io/letterpress-preview/screenshot.png)](https://typefoundry.github.io/letterpress-preview/)
+[![The preview: an email beside its Twig code](https://typefoundry.github.io/letterpress-preview/screenshot.png)](https://typefoundry.github.io/letterpress-preview/)
 
 ```twig
 <Html>
