@@ -66,7 +66,9 @@ final class ThemeTest extends TestCase
         self::assertStringContainsString('@media (prefers-color-scheme: dark)', $css);
         self::assertStringContainsString('.lp-bg-surface { background-color: #111111 !important; }', $css);
         self::assertStringContainsString('[data-ogsb] .lp-bg-surface { background-color: #111111 !important; }', $css);
-        self::assertStringContainsString('[data-ogsc] .lp-body-cell:not(.lp-own-color) { color: #eeeeee !important; }', $css);
+        self::assertStringContainsString('[data-ogsc] .lp-page-color { color: #eeeeee !important; }', $css);
+        // The new Outlook drops a rule with :not(), the light text would be on the light page
+        self::assertStringNotContainsString(':not(', $css);
         // Only the classes of the HTML
         self::assertStringNotContainsString('.lp-bg-background', $css);
 

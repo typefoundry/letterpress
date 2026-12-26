@@ -39,6 +39,10 @@ final class Markdown implements RendersHtml
             ? self::neutralizeHtml($context, $context->markdown()->render((string) $this->text, TemplateSyntax::NONE, false))
             : $context->markdown()->render($source, $syntax, true);
         $html = self::boxColor($context, $html);
+        if ($context->theme()->hasDarkMode()) {
+            // As <Code>: the background of the theme, which the dark mode switches
+            $html = (string) preg_replace('/<(code|pre) class="(lp-code-(?:inline|block))"/', '<$1 class="$2 lp-code-bg"', $html);
+        }
 
         return '<div '.$a->defaults(['class' => 'lp-markdown']).'>'.$html.'</div>';
     }

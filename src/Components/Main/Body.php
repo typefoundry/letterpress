@@ -13,7 +13,7 @@ use Typefoundry\Letterpress\Rendering\RenderContext;
  * Its look is CSS, of its class: .page { padding: 40px 0; background-color: var(--color-background); }. Yahoo and AOL
  * turn <body> into a <div> and drop its styles, so the class goes to the inner cell; the background goes to <body> too.
  * Without a background the one of the theme is used. A background and a color of its own stay in the dark mode, only a
- * token of the theme switches (lp-own-bg, lp-own-color: the dark rules of the theme leave them).
+ * token of the theme switches (lp-page-bg, lp-page-color are for the ones of the theme: its dark rules).
  *
  * A built-in component: the public properties are its props. The template is of the template engine.
  * A component of the application with the same name replaces it.
@@ -48,7 +48,7 @@ final class Body implements BoxComponent
         $e = $context->e(...);
         $t = $context->theme();
         $background = '' !== $this->background ? $t->color($this->background) : '';
-        $ownBackground = '' !== $this->background.$this->darkBackground ? 'lp-own-bg' : '';
+        $pageBackground = $t->hasDarkMode() && '' === $this->background.$this->darkBackground ? 'lp-page-bg' : '';
         // The language of <Html> on the first element of the body: Gmail, Outlook.com and others keep the body only
         $language = $context->inherited(RenderContext::LANGUAGE);
         $languageAttributes = \is_array($language)
@@ -56,12 +56,12 @@ final class Body implements BoxComponent
             : '';
 
         return '<body '.Box::outerAttributes($context)->defaults([
-            'class' => RenderContext::classes(['lp-body', $ownBackground, '' !== $this->background ? $t->colorClass('bg', $this->background) : '', Box::darkClass('bg', $t, $this->darkBackground)]),
+            'class' => RenderContext::classes(['lp-body', $pageBackground, '' !== $this->background ? $t->colorClass('bg', $this->background) : '', Box::darkClass('bg', $t, $this->darkBackground)]),
             'style' => '' !== $background ? 'background-color: '.$background.';' : null,
         ]).'>'."\n"
             .'    <table role="presentation" width="100%" align="center" border="0" cellpadding="0" cellspacing="0" class="lp-body-table"'.$languageAttributes.'>'."\n"
             .'        <tr>'."\n"
-            .'            <td'.Box::cell($context, $this, ['lp-body-cell', $ownBackground, '' !== $this->color.$this->darkColor ? 'lp-own-color' : '']).'>'."\n"
+            .'            <td'.Box::cell($context, $this, ['lp-body-cell', $pageBackground, $t->hasDarkMode() && '' === $this->color.$this->darkColor ? 'lp-page-color' : '']).'>'."\n"
             .'                '.Box::children($context, $this).'            </td>'."\n"
             .'        </tr>'."\n"
             .'    </table>'."\n"

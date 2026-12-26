@@ -339,12 +339,12 @@ final readonly class Theme
         $background = [];
         $dark = $this->darkColors;
         if (isset($dark['background'])) {
-            // The page and the code of the background of the theme only: with a background of their own they keep it
-            $background[] = \sprintf('.lp-body:not(.lp-own-bg), .lp-body-cell:not(.lp-own-bg), .lp-code-inline:not(.lp-code-own-bg), .lp-code-block:not(.lp-code-own-bg) { background-color: %s !important; }', $dark['background']);
+            // The page and the code of the background of the theme only: with a background of their own they have no such
+            // class. Not :not(): the new Outlook drops such a rule, the light text of the dark mode was on the light page
+            $background[] = \sprintf('.lp-page-bg, .lp-code-bg { background-color: %s !important; }', $dark['background']);
         }
         if (isset($dark['text'])) {
-            // A rule of its own: a mail client that does not know :not() drops this one only
-            $text[] = ['.lp-body-cell:not(.lp-own-color)', \sprintf('color: %s !important;', $dark['text'])];
+            $text[] = ['.lp-page-color', \sprintf('color: %s !important;', $dark['text'])];
         }
         foreach (['text' => '.lp-text', 'heading' => '.lp-heading', 'link' => '.lp-link', 'muted' => '.lp-muted'] as $token => $selector) {
             if (isset($dark[$token])) {

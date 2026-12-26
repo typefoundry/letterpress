@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Components\Main;
 
 use Typefoundry\Letterpress\Component\AsEmailComponent;
+use Typefoundry\Letterpress\Component\PropsPipeline;
 use Typefoundry\Letterpress\Highlight\CodeHighlighter;
 use Typefoundry\Letterpress\Rendering\RenderContext;
 use Typefoundry\Letterpress\Rendering\RendersHtml;
@@ -59,8 +60,10 @@ final class Code implements RendersHtml
 
         $html = null === $this->code ? $context->children() : null;
         $this->inline = !$this->isBlockByProps() && !str_contains(trim((string) $html, "\n"), "\n");
+        // The background of the theme, which the dark mode switches: not the one of a class of the code
+        $themed = !$context->theme()->hasDarkMode() || \in_array(PropsPipeline::OWN_BACKGROUND, explode(' ', (string) $a->get('class', '')), true) ? '' : ' lp-code-bg';
         if ($this->inline) {
-            return '<code '.$a->defaults(['class' => 'lp-code-inline']).'>'.$html.'</code>';
+            return '<code '.$a->defaults(['class' => 'lp-code-inline'.$themed]).'>'.$html.'</code>';
         }
 
         if ($this->language) {
@@ -76,7 +79,7 @@ final class Code implements RendersHtml
                 .'    </table>';
         }
 
-        return '<pre '.$a->defaults(['class' => 'lp-code-block']).'><code>'.$e($this->code ?? self::text((string) $html)).'</code></pre>';
+        return '<pre '.$a->defaults(['class' => 'lp-code-block'.$themed]).'><code>'.$e($this->code ?? self::text((string) $html)).'</code></pre>';
     }
 
     /**

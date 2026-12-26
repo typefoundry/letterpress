@@ -23,7 +23,7 @@ use Typefoundry\Letterpress\Theme\Themes;
  */
 final class PropsPipeline
 {
-    /** The class of a code with a background of its own: the dark rule of the theme leaves it */
+    /** The class of a code with a background of its own: <Code> does not give it lp-code-bg, the class of the dark rule */
     public const OWN_BACKGROUND = 'lp-code-own-bg';
 
     private readonly PropsChecker $checker;
