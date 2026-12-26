@@ -131,7 +131,7 @@ final class Box
             $outer = $context->inherited(RenderContext::COLOR);
             $layout[RenderContext::COLOR] = [
                 'color' => self::filled($props['color']) ? (string) $props['color'] : (\is_array($outer) ? (string) $outer['color'] : ''),
-                'dark' => (string) ($props['darkColor'] ?? ''),
+                'dark' => self::darkColorOfTexts($context->theme(), $props),
             ];
         }
 
@@ -149,6 +149,24 @@ final class Box
         }
 
         return $context->children($layout);
+    }
+
+    /**
+     * The dark color of the texts of a box: its own one. A box that keeps its light background in the dark mode keeps
+     * the color of its texts too: the light text of the dark mode of the theme could not be read on it.
+     *
+     * @param array<string, mixed> $props
+     */
+    private static function darkColorOfTexts(Theme $theme, array $props): string
+    {
+        if (self::filled($props['darkColor'] ?? null)) {
+            return (string) $props['darkColor'];
+        }
+        $stays = static fn (mixed $color): bool => self::filled($color) && '' === $theme->colorClass('color', (string) $color);
+
+        return $theme->hasDarkMode() && $stays($props['color']) && $stays($props['background'] ?? null) && !self::filled($props['darkBackground'] ?? null)
+            ? (string) $props['color']
+            : '';
     }
 
     /**

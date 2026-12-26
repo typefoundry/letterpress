@@ -11,7 +11,7 @@ use Typefoundry\Letterpress\TemplateSyntax;
  * - the subject: empty, longer than a phone shows, a substitution of an e-mail without a template engine;
  * - the substitutions of the e-mail and of previewSubstitutions(): a name the e-mail prints without a value,
  *   a value the e-mail does not use (a typo of the name);
- * - a theme without the dark mode.
+ * - a theme without the dark mode, the texts hard to read in it (DarkModeLinter).
  */
 final class ContentLinter
 {
@@ -43,6 +43,8 @@ final class ContentLinter
                 'The theme has no dark mode: Apple Mail and iOS show the e-mail light in their dark mode, Outlook and Gmail repaint it by themselves',
                 'Give the CSS of the theme its dark colors: @media (prefers-color-scheme: dark) { @theme { --color-surface: #18181b; } }.',
             );
+        } else {
+            array_push($warnings, ...(new DarkModeLinter())->lint($html));
         }
 
         return $warnings;
