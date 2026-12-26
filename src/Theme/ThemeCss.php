@@ -364,8 +364,9 @@ final class ThemeCss
             return null;
         }
         $font = ['family' => trim($family[1]), 'url' => $src[1], 'weight' => 400];
-        if (1 === preg_match('/font-weight\s*:\s*(\w+)/', $body, $weight)) {
-            $font['weight'] = is_numeric($weight[1]) ? (int) $weight[1] : $weight[1];
+        if (1 === preg_match('/font-weight\s*:\s*(\w+(?:\s+\w+)?)/', $body, $weight)) {
+            // "100 900": the range of a variable font, one file for all the weights
+            $font['weight'] = is_numeric($weight[1]) ? (int) $weight[1] : (string) preg_replace('/\s+/', ' ', $weight[1]);
         }
         if (1 === preg_match('/font-style\s*:\s*(\w+)/', $body, $style)) {
             $font['style'] = $style[1];

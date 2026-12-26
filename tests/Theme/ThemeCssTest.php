@@ -145,4 +145,12 @@ final class ThemeCssTest extends TestCase
             unlink($file);
         }
     }
+
+    public function testAVariableFontKeepsItsRangeOfWeights(): void
+    {
+        $options = ThemeCss::parse('@font-face { font-family: Inter; src: url(https://e.test/inter.woff2) format("woff2"); font-weight: 100  900; font-style: normal; }')['options'];
+
+        self::assertSame('100 900', $options['fonts'][0]['weight'] ?? null);
+        self::assertStringContainsString('font-weight: 100 900;', (new Theme(fonts: $options['fonts']))->fontFaceCss());
+    }
 }

@@ -48,11 +48,11 @@ final class ElementRendererTest extends TestCase
 
         // The substitution of the template is kept, the one in the data is not; the strings are escaped, raw() is not
         self::assertStringContainsString('Hi, {{Name}} &amp; Ann &#123;&#123;Balance}}<br>!', $built->html);
-        self::assertStringContainsString('class="lp-text lead"', $built->html);
+        self::assertStringContainsString('class="lead"', $built->html);
         self::assertStringContainsString('href="{{UnsubscribeUrl}}"', $built->html);
         // The columns of the Row are counted: 560 px, 160 for the first, the rest for the second
-        self::assertStringContainsString('max-width: 160px', $built->html);
-        self::assertStringContainsString('max-width: 400px', $built->html);
+        self::assertStringContainsString('max-width:160px', $built->html);
+        self::assertStringContainsString('max-width:400px', $built->html);
         // Built as every e-mail: inlined, a text version
         self::assertStringContainsString('Hi, {{Name}}', $built->text);
         self::assertSame([], array_filter($built->warnings, static fn ($warning): bool => 'info' !== $warning->level));

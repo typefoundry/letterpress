@@ -119,7 +119,7 @@ final readonly class EmailProcessor
 
         $html = $raw->beforeMinify(DataEscaper::markersToHtml($this->syntaxGuard->restore($inlined, $guarded)));
         if (null !== $this->minifier) {
-            $html = $this->minifier->minify($html);
+            $html = $this->minifier->minify($html, $raw->afterMinify($html));
         }
         $html = $raw->afterMinify($html);
         $step(RenderProfile::STEP_MINIFY);
