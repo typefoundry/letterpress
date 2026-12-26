@@ -68,9 +68,9 @@ final class Img implements RendersHtml
             }
         }
         $imgClass = 'lp-img'.($this->fluid || $filling ? ' lp-img-fluid' : '');
-        if ($filling) {
-            $a = $a->defaults(['style' => 'height: auto;']);
-        }
+        // max-width in the style="" too: the Gmail app with an account of another service drops <style>, and the image
+        // made the e-mail wider than the phone. With a height of its own it would be squeezed there: as it was
+        $a = $a->defaults(['style' => trim(($filling ? 'height: auto;' : '').(($this->fluid || $filling) && !$this->height ? ' max-width: 100%;' : '')) ?: null]);
         $size = ($width ? ' width="'.$e(strtr((string) $width, ['px' => ''])).'"' : '')
             .($this->height ? ' height="'.$e(strtr((string) $this->height, ['px' => ''])).'"' : '');
         $alt = $e($this->alt ?? '');

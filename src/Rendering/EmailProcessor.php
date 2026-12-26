@@ -9,6 +9,7 @@ use Typefoundry\Letterpress\Css\CssWarningsInterface;
 use Typefoundry\Letterpress\Css\GapDeclarations;
 use Typefoundry\Letterpress\Css\HeadCssInterface;
 use Typefoundry\Letterpress\Css\HtmlMinifier;
+use Typefoundry\Letterpress\Css\LongWords;
 use Typefoundry\Letterpress\Css\ResponsiveCssProvider;
 use Typefoundry\Letterpress\Css\SafeClassNames;
 use Typefoundry\Letterpress\Infrastructure\Css\CssInliner;
@@ -100,6 +101,7 @@ final readonly class EmailProcessor
         $sourceWarnings = $this->linter->lintSource($guarded->html, $css);
         // The attribute has no such color: the inliner copies it from background-color: transparent, an old client makes one of it
         $inlined = str_replace(' bgcolor="transparent"', '', CornerRadii::toLonghand($this->cssInliner->inline($guarded->html, $css)));
+        $inlined = LongWords::breakable($inlined);
         $step(RenderProfile::STEP_INLINE);
 
         // From the inlined HTML: the elements hidden by the CSS are known there

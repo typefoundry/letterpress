@@ -122,6 +122,20 @@ final class DataEscaper
     }
 
     /**
+     * The data in the HTML a filter or a function made (|nl2br, |e, one of the application): escaped already, so the
+     * constructions of the template engine alone. The # of an entity (&#039;) stays.
+     */
+    public function neutralizeHtml(mixed $html): string
+    {
+        $html = self::toString($html);
+
+        return implode('', array_map(
+            fn (string $part): string => 1 === preg_match('/^&#\w+;$/', $part) ? $part : $this->neutralize($part),
+            preg_split('/(&#\w+;)/', $html, -1, \PREG_SPLIT_DELIM_CAPTURE) ?: [$html],
+        ));
+    }
+
+    /**
      * The markers of a built HTML → HTML entities; in URLs the DOM has percent-encoded them → %7B, %24, %23.
      */
     public static function markersToHtml(string $html): string
