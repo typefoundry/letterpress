@@ -133,6 +133,10 @@ final class HtmlMinifier
         $css = (string) preg_replace('/\s+/', ' ', $css);
         $css = (string) preg_replace('/\s*([{};:,>])\s*/', '$1', $css);
 
-        return trim(str_replace(';}', '}', $css));
+        $css = trim(str_replace(';}', '}', $css));
+
+        // "}}" of a @media: Outlook.com and the Outlook apps drop every rule after it, a space in it is enough
+        // (github.com/hteumeuleu/email-bugs/issues/92). Not the one of {{Name}}, a variable of the mail service
+        return (string) preg_replace('/\{\{.*?\}\}(*SKIP)(*FAIL)|\}(?=\})/s', '} ', $css);
     }
 }

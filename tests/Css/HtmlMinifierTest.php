@@ -36,7 +36,7 @@ final class HtmlMinifierTest extends TestCase
             HTML;
 
         self::assertSame(
-            '<html><head><style>@media (max-width:600px){.a{color:red}}</style></head><body>'
+            '<html><head><style>@media (max-width:600px){.a{color:red} }</style></head><body>'
                 .'<!--[if mso]><table width="600"><tr><td><![endif]-->'
                 .'<table><tr><td><b>Hello</b> <i>{{Name}}</i>, {% if vip %}VIP{% endif %}</td></tr></table>'
                 // The heredoc takes off the indentation of its closing line: 6 spaces are left in <pre>, kept as they are
@@ -92,5 +92,14 @@ final class HtmlMinifierTest extends TestCase
         self::assertSame("content: 'a: b; c';", $style("content: 'a: b; c';"));
         self::assertSame('width: {{ w ; px }};', $style('width: {{ w ; px }};'));
         self::assertSame('background: url(data:image/png; base64);', $style('background: url(data:image/png; base64);'));
+    }
+
+    public function testNoTwoClosingBracesInTheStyles(): void
+    {
+        // Outlook.com and the Outlook apps drop every rule after "}}"; a variable of the mail service is not one
+        self::assertSame(
+            '<style>@media print{.a{color:{{Color}}} }.b{color:{{Two}}}</style>',
+            (new HtmlMinifier())->minify('<style>@media print { .a { color: {{Color}}; } } .b { color: {{ Two }}; }</style>'),
+        );
     }
 }

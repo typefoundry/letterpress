@@ -99,8 +99,10 @@ final readonly class EmailProcessor
         $step(RenderProfile::STEP_CSS);
         // What the inliner drops without a word: @import
         $sourceWarnings = $this->linter->lintSource($guarded->html, $css);
-        // The attribute has no such color: the inliner copies it from background-color: transparent, an old client makes one of it
-        $inlined = str_replace(' bgcolor="transparent"', '', CornerRadii::toLonghand($this->cssInliner->inline($guarded->html, $css)));
+        $inlined = CornerRadii::toLonghand($this->cssInliner->inline($guarded->html, $css));
+        // The inliner makes a bgcolor of any background. transparent, a gradient and rgb() are not a color there, a client makes
+        // a random one of them
+        $inlined = (string) preg_replace('/ bgcolor="(?:transparent|[a-z-]+\([^"]*)"/i', '', $inlined);
         $inlined = LongWords::breakable($inlined);
         $step(RenderProfile::STEP_INLINE);
 
