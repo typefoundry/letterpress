@@ -37,6 +37,9 @@ final class Button implements BoxComponent
 
     public int|string $padding = '';
 
+    /** On phones: of the @media (max-width) of a class */
+    public int|string $mobilePadding = '';
+
     public string $background = 'primary';
 
     public string $darkBackground = '';
@@ -86,10 +89,19 @@ final class Button implements BoxComponent
             null !== $border && $border['token'] ? $t->colorClass('border', $border['token']) : '',
             Box::darkClass('border', $t, $this->darkBorder),
         ]);
-        $linkClasses = RenderContext::classes(['lp-button', $t->colorClass('color', $this->color), Box::darkClass('color', $t, $this->darkColor), (string) $a->get('class', '')]);
+        $linkClasses = RenderContext::classes(['lp-button', $t->colorClass('color', $this->color), Box::darkClass('color', $t, $this->darkColor), $context->mobilePaddingClass($this->mobilePadding), (string) $a->get('class', '')]);
 
         // Once: the HTML button and the VML one have the same text
         $content = $context->children();
+        $block = $full || '' !== $width;
+        // The sides of a link that is a block are on the text in it: a message forwarded in the new Outlook has the ones of
+        // the link on a box around it too, the text went to a second line. Not with a padding of the style or of a phone
+        // class: that one is of the link, the two would add up.
+        $sides = $block && !str_contains((string) $a->get('style', ''), 'padding') && '' === (string) $this->mobilePadding
+            ? self::sides($padding) : null;
+        $linkPadding = null === $sides ? $padding : $sides[0].' 0 '.$sides[2].' 0';
+        $label = null === $sides || ('0' === $sides[1] && '0' === $sides[3]) ? $content
+            : '<span style="display: inline-block; padding: 0 '.$e($sides[1]).' 0 '.$e($sides[3]).';">'.$content.'</span>';
         // align="left" of a table is a float: it takes no height in the box around (its bottom padding was lost) and the
         // text after it goes beside it. In its place by the margins; the attribute is for Outlook for Windows (Word).
         // On the left of a box that is on the left no attribute: a message forwarded in the new Outlook loses float: none
@@ -106,10 +118,10 @@ final class Button implements BoxComponent
                 'class' => $linkClasses,
                 // The background is of the cell: a message forwarded in the new Outlook has the one of the link on a line
                 // around it too, a stripe on the sides of a round button
-                'style' => 'color: '.$color.'; background-color: transparent; padding: '.$padding.'; border-radius: '.$radius.';'
+                'style' => 'color: '.$color.'; background-color: transparent; padding: '.$linkPadding.'; border-radius: '.$radius.';'
                     // The border is of the cell: the one of the class on the link too is a second line, a higher button
-                    .(null !== $border ? ' border: 0;' : '').($full || '' !== $width ? ' display: block;' : ''),
-            ]).'>'.$content.'</a>'."\n"
+                    .(null !== $border ? ' border: 0;' : '').($block ? ' display: block;' : ''),
+            ]).'>'.$label.'</a>'."\n"
             .'        </td>'."\n"
             .'    </tr>'."\n"
             .'</table>';
@@ -122,6 +134,22 @@ final class Button implements BoxComponent
         // Outlook: the VML button; the others: the HTML one
         return $this->vml($context, $content, $background, $color, $padding, $border, $full, $width)."\n"
             .'<!--[if !mso]><!-->'.$html.'<!--<![endif]-->';
+    }
+
+    /**
+     * The four sides of a CSS padding; null if it is not made of plain values (calc()).
+     *
+     * @return array{string, string, string, string}|null
+     */
+    private static function sides(string $padding): ?array
+    {
+        $sides = preg_split('/\s+/', trim($padding)) ?: [];
+        if (str_contains($padding, '(') || \count($sides) > 4 || '' === $sides[0]) {
+            return null;
+        }
+        $right = $sides[1] ?? $sides[0];
+
+        return [$sides[0], $right, $sides[2] ?? $sides[0], $sides[3] ?? $right];
     }
 
     /**

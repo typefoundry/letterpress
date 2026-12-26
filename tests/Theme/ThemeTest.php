@@ -53,7 +53,7 @@ final class ThemeTest extends TestCase
     {
         // Without dark colors: the rules of <DarkOnly> and <LightOnly> alone, when the e-mail has them
         self::assertSame('', (new Theme())->darkCss('<p>Hi</p>'));
-        self::assertStringContainsString('[data-ogsc] .lp-dark-only { display: block !important;', (new Theme())->darkCss('<div class="lp-dark-only">Hi</div>'));
+        self::assertStringContainsString('[data-ogsc] .lp-dark-only { display: table !important;', (new Theme())->darkCss('<div class="lp-dark-only">Hi</div>'));
         self::assertStringNotContainsString('lp-bg-', (new Theme())->darkCss());
 
         $theme = new Theme(darkColors: ['background' => '#000000', 'surface' => '#111111', 'text' => '#eeeeee']);

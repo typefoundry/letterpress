@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Components\Main;
 
 use Typefoundry\Letterpress\Component\AsEmailComponent;
+use Typefoundry\Letterpress\Components\HiddenBlock;
 use Typefoundry\Letterpress\Rendering\RenderContext;
 use Typefoundry\Letterpress\Rendering\RendersHtml;
 
@@ -76,7 +77,7 @@ final class Img implements RendersHtml
         $alt = $e($this->alt ?? '');
         $image = '<img src="'.$e($this->src).'" alt="'.$alt.'"'.$size.' '.$a->defaults(['class' => $imgClass.($this->darkSrc ? ' lp-light-only' : '')]).'>';
         if ($this->darkSrc) {
-            $image .= '<!--[if !mso]><!--><div class="lp-dark-only" style="display: none; max-height: 0; overflow: hidden; mso-hide: all;"><img src="'.$e($this->darkSrc).'" alt="'.$alt.'"'.$size.' '.$a->defaults(['class' => $imgClass]).'></div><!--<![endif]-->';
+            $image .= HiddenBlock::html('lp-dark-only', '<img src="'.$e($this->darkSrc).'" alt="'.$alt.'"'.$size.' '.$a->defaults(['class' => $imgClass]).'>');
         }
 
         return $this->href ? '<a href="'.$e($this->href).'" target="'.$e($this->target).'" class="lp-img-link">'.$image.'</a>' : $image;

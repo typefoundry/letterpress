@@ -303,7 +303,7 @@ final readonly class Theme
                 '.lp-container { width: 100% !important; }',
                 '.lp-img-fluid { width: 100% !important; max-width: 100% !important; height: auto !important; }',
                 '.lp-desktop-only { display: none !important; max-height: 0 !important; overflow: hidden !important; }',
-                '.lp-mobile-only { display: block !important; max-height: none !important; overflow: visible !important; }',
+                '.lp-mobile-only { display: table !important; }',
                 // The phone padding of a class is the one of the content, not of the cell too
                 '.lp-background .lp-background-cell { padding: 0 !important; }',
                 '.lp-grid-divider { border-left: 0 !important; border-right: 0 !important; }',
@@ -324,7 +324,7 @@ final readonly class Theme
     {
         // <DarkOnly>, <LightOnly>: shown and hidden in the dark mode, a theme with dark colors or not
         $visibility = [
-            '.lp-dark-only { display: block !important; max-height: none !important; overflow: visible !important; }',
+            '.lp-dark-only { display: table !important; }',
             '.lp-light-only { display: none !important; max-height: 0 !important; overflow: hidden !important; }',
         ];
         if (!$this->hasDarkMode()) {

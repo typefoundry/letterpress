@@ -76,7 +76,7 @@ final class Table implements RendersHtml
         };
         $width = fn (int $index): string => '' !== (string) ($this->widths[$index] ?? '') ? ' width="'.$e(strtr((string) $this->widths[$index], ['px' => ''])).'"' : '';
         $label = fn (int $index): string => $this->cards && isset($this->head[$index]) && '' !== (string) $this->head[$index]
-            ? '<span class="lp-table-label" style="display: none; mso-hide: all; font-weight: bold;">'.$e($this->head[$index]).': </span>'
+            ? '<span class="lp-table-label" style="display: none; mso-hide: all; font-size: 0; font-weight: bold;">'.$e($this->head[$index]).': </span>'
             : '';
 
         $html = '<table '.$a->defaults([

@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Components\Main;
 
 use Typefoundry\Letterpress\Component\AsEmailComponent;
+use Typefoundry\Letterpress\Components\HiddenBlock;
 use Typefoundry\Letterpress\Rendering\RenderContext;
 use Typefoundry\Letterpress\Rendering\RendersHtml;
 
@@ -20,8 +21,6 @@ final class DarkOnly implements RendersHtml
 {
     public function render(RenderContext $context): string
     {
-        $a = $context->attributes();
-
-        return '<!--[if !mso]><!--><div '.$a->defaults(['class' => 'lp-dark-only', 'style' => 'display: none; max-height: 0; overflow: hidden; mso-hide: all;']).'>'.$context->children().'</div><!--<![endif]-->'."\n";
+        return HiddenBlock::html('lp-dark-only', $context->children(), (string) $context->attributes())."\n";
     }
 }

@@ -112,7 +112,8 @@ final class ResponsiveCssProvider implements CssProviderInterface, HeadCssInterf
                 '.lp-table-cards tfoot tr { display: table !important; width: 100% !important; padding: 0 !important; }',
                 '.lp-table-cards tfoot td { display: table-cell !important; width: auto !important; padding-top: 8px !important; padding-bottom: 8px !important; }',
                 '.lp-table-cards tfoot td:last-child { text-align: right !important; }',
-                '.lp-table-label { display: inline !important; }',
+                // font-size: 0 in its style: a message forwarded in Outlook loses display: none, the label was in every cell
+                '.lp-table-label { display: inline !important; font-size: inherit !important; }',
             ]);
         }
 
