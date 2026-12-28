@@ -3,6 +3,7 @@
 namespace Typefoundry\Letterpress\Css;
 
 use Typefoundry\Letterpress\Component\BuiltinComponents;
+use Typefoundry\Letterpress\Component\PropsMounter;
 use Typefoundry\Letterpress\Infrastructure\Css\FileCssProvider;
 use Typefoundry\Letterpress\Theme\Theme;
 
@@ -36,8 +37,15 @@ final class CssClassProps
     /** The props of a width or a height: of the components with a size only (SizedComponent) */
     public const SIZE_PROPS = ['width', 'mobileWidth', 'height', 'mobileHeight', 'marginLeft'];
 
-    /** The props a rule .Button gives the button; its other declarations are CSS of the link (buttonRules()) */
-    private const BUTTON_PROPS = ['padding', 'mobilePadding', 'background', 'darkBackground', 'color', 'darkColor', 'border', 'darkBorder', 'radius', 'align'];
+    /**
+     * The components a rule of whose name is their look, and the element their class goes on: the one that gets the
+     * declarations of the rule that are no props (nameRules()). A Row gives its class to each of its columns, under
+     * the look of the columns.
+     */
+    private const NAMED = [
+        'Row' => 'column-cell', 'Body' => 'body-cell', 'Container' => 'container-cell', 'Section' => 'section-cell',
+        'Background' => 'background-cell', 'Column' => 'column-cell', 'Button' => 'button',
+    ];
 
     /** The tags that are around every box in the HTML: body .card, table .card */
     private const FRAME_TAGS = ['html', 'body', 'table', 'tbody', 'tr', 'td', 'center'];
@@ -179,30 +187,37 @@ final class CssClassProps
     }
 
     /**
-     * The stylesheets of the application as the inliner takes them: .a > .b as .a .b, and what a rule .Button says of
-     * the text of the buttons on their links.
+     * The stylesheets of the application as the inliner takes them: .a > .b as .a .b, and what the rules of the names of
+     * the components (.Button, .Section) say besides their props.
      */
     public static function forInliner(string $css): string
     {
         $css = self::childToDescendant($css);
+        $rules = '';
+        foreach (array_keys(self::NAMED) as $component) {
+            $rules .= self::nameRules($css, $component);
+        }
 
-        return self::buttonRules($css).$css;
+        return $rules.$css;
     }
 
     /**
-     * .Button { padding: 14px; font-size: 17px; } → .lp-button { font-size: 17px; }: no tag has the class Button, and
-     * what is not a prop of the button (its font, letter-spacing, :hover) was in no e-mail. As a class of the tag gives
-     * it to the link. Before the other rules: a class of the tag wins over the look of all the buttons.
+     * .Button { padding: 14px; font-size: 17px; } → .lp-button { font-size: 17px; }, .Section → .lp-section-cell: no tag
+     * has the class Button, and what is not a prop of the component (a font, letter-spacing, a shadow, :hover) was in no
+     * e-mail. As a class of the tag gives it. Before the other rules: a class of the tag wins over the look of all.
+     *
+     * @param key-of<self::NAMED>        $component
+     * @param ''|'mobile'|'dark'|'other' $mode
      */
-    private static function buttonRules(string $css, string $mode = ''): string
+    private static function nameRules(string $css, string $component, string $mode = ''): string
     {
-        if (!str_contains($css, '.Button')) {
+        if (!str_contains($css, '.'.$component)) {
             return '';
         }
         $result = '';
         foreach (CssParser::blocks($css) as [$prelude, $body]) {
             if (str_starts_with($prelude, '@media')) {
-                $rules = self::buttonRules($body, self::mediaMode($prelude) ?? 'other');
+                $rules = self::nameRules($body, $component, self::mediaMode($prelude) ?? 'other');
                 $result .= '' !== $rules ? $prelude." {\n".$rules."}\n" : '';
                 continue;
             }
@@ -210,13 +225,17 @@ final class CssClassProps
                 continue;
             }
             foreach (CssParser::selectors($prelude) as $selector) {
-                $link = (string) preg_replace('/\.Button(?![\w-])/', '.'.CssClass::of('button'), trim($selector), -1, $count);
+                $selector = trim($selector);
+                // Of the element itself: the boxes around are read by their classes
+                $target = (string) preg_replace('/\.'.$component.'(?![\w-])(?=[^\s>+~]*$)/', '.'.CssClass::of(self::NAMED[$component]), $selector, 1, $count);
                 if (0 === $count) {
                     continue;
                 }
-                // The props are read of the selectors of classes only, not of .Button:hover
-                $declarations = 'other' === $mode || null === self::chain(trim($selector)) ? trim($body) : self::withoutButtonProps($body, $mode);
-                $result .= '' !== $declarations ? $link.' { '.$declarations." }\n" : '';
+                // The props are read of .Button, .hero .Button, not of .Button:hover, .Button.big
+                $chain = 'other' !== $mode ? self::chain($selector) : null;
+                $read = null !== $chain && 1 === \count($chain[\count($chain) - 1]['classes']);
+                $declarations = self::besidesProps($body, $component, 'other' === $mode ? '' : $mode, $read);
+                $result .= '' !== $declarations ? $target.' { '.$declarations." }\n" : '';
             }
         }
 
@@ -224,17 +243,32 @@ final class CssClassProps
     }
 
     /**
-     * @param ''|'mobile'|'dark' $mode
+     * The declarations of a rule of the name of a component without the ones that are its props.
+     *
+     * @param key-of<self::NAMED> $component
+     * @param ''|'mobile'|'dark'  $mode
+     * @param bool                $read      whether the props of this rule are read
      */
-    private static function withoutButtonProps(string $declarations, string $mode): string
+    private static function besidesProps(string $body, string $component, string $mode, bool $read): string
     {
+        $class = BuiltinComponents::classes()[$component];
+        $sizes = BuiltinComponents::sizeProps($class);
+        $known = array_filter(
+            array_keys(PropsMounter::propsOf($class)),
+            static fn (string $prop): bool => !\in_array($prop, self::SIZE_PROPS, true) || \in_array($prop, $sizes, true),
+        );
         $kept = [];
         // Not a ; of url(data:image/png;base64,...) or of a string
-        foreach (preg_split('/;(?![^(]*\))(?=(?:[^"]*"[^"]*")*[^"]*$)/', $declarations) ?: [] as $declaration) {
-            $props = self::props($declaration, $mode);
+        foreach (preg_split('/;(?![^(]*\))(?=(?:[^"]*"[^"]*")*[^"]*$)/', $body) ?: [] as $declaration) {
+            $declaration = trim($declaration);
+            // The size and the gaps of a row are not the ones of each of its columns
+            if ('' === $declaration || ('Row' === $component && 1 === preg_match('/^(?:(?:min-|max-)?(?:width|height)|margin(?:-\w+)?|(?:row-|column-)?gap)\s*:/i', $declaration))) {
+                continue;
+            }
+            $props = $read ? self::props($declaration, $mode) : [];
             // null: a value the engine cannot read is left to the CSS
-            if ('' !== trim($declaration) && ([] === $props || \in_array(null, $props, true) || [] !== array_diff(array_keys($props), self::BUTTON_PROPS))) {
-                $kept[] = trim($declaration).';';
+            if ([] === $props || \in_array(null, $props, true) || [] !== array_diff(array_keys($props), $known)) {
+                $kept[] = $declaration.';';
             }
         }
 

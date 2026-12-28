@@ -89,6 +89,9 @@ final class Column implements BoxComponent, SizedComponent
     /** A column of the grid of a <Row>: its width is its share of the line, in px */
     private bool $inGrid = false;
 
+    /** Its box is a cell inside of it (renderInGrid()): this one is its place alone, the gutters */
+    private bool $boxInside = false;
+
     /** In a grid of columns in px (Row::fixedBoxes): true: its own width in px, false: what the others leave */
     private ?bool $fixed = null;
 
@@ -173,7 +176,7 @@ final class Column implements BoxComponent, SizedComponent
             ]).'>'."\n"
                 .'    <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">'."\n"
                 .'        <tr>'."\n"
-                .'            <td'.Box::cell($context, $box, ['lp-column-cell']).'>'."\n"
+                .'            <td'.Box::cell($context, $box, $this->boxInside ? [] : ['lp-column-cell']).'>'."\n"
                 .'                '.Box::children($context, $box, [RenderContext::CONTENT_WIDTH => $contentWidth, RenderContext::ROW => null]).'            </td>'."\n"
                 .'        </tr>'."\n"
                 .'    </table>'."\n"
@@ -190,7 +193,7 @@ final class Column implements BoxComponent, SizedComponent
             ]).'>'."\n"
             .'    <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">'."\n"
             .'        <tr>'."\n"
-            .'            <td'.Box::cell($context, $box, ['lp-column-cell']).'>'."\n"
+            .'            <td'.Box::cell($context, $box, $this->boxInside ? [] : ['lp-column-cell']).'>'."\n"
             .'                '.Box::children($context, $box, [RenderContext::CONTENT_WIDTH => $contentWidth, RenderContext::ROW => null]).'            </td>'."\n"
             .'        </tr>'."\n"
             .'    </table>'."\n"
@@ -399,11 +402,13 @@ final class Column implements BoxComponent, SizedComponent
         $content = static fn (array $changes): string => $context->children([...$changes, RenderContext::GRID => null]);
         if ($box) {
             $sectionAttributes = new ComponentAttributes(array_filter(['class' => $class, 'style' => $style]));
-            $content = static fn (array $changes): string => $section->render($context->with(
+            // The cell of the column is the one of its box: .Column of the CSS is its look, .Section is not
+            $column->boxInside = true;
+            $content = static fn (array $changes): string => (string) preg_replace('/\blp-section-cell\b/', 'lp-column-cell', $section->render($context->with(
                 static fn (array $inner): string => $context->children([...$changes, ...$inner, RenderContext::GRID => null]),
                 $sectionAttributes,
                 [RenderContext::CONTENT_WIDTH => $changes[RenderContext::CONTENT_WIDTH] ?? $columnWidth, RenderContext::ROW => null, RenderContext::GRID => null],
-            ));
+            )), 1);
         }
 
         // The column of the row, out of the grid: it is not a column of the grid again
