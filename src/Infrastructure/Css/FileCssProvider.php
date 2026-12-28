@@ -77,7 +77,7 @@ final class FileCssProvider implements CssProviderInterface, HeadCssInterface
         }
 
         // .a > .b as .a .b: the boxes are in tables in the HTML, as CssClassProps reads it
-        return $this->css = CssClassProps::childToDescendant(implode("\n", $css));
+        return $this->css = CssClassProps::forInliner(implode("\n", $css));
     }
 
     /**

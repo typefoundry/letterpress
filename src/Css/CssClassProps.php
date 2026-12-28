@@ -36,6 +36,9 @@ final class CssClassProps
     /** The props of a width or a height: of the components with a size only (SizedComponent) */
     public const SIZE_PROPS = ['width', 'mobileWidth', 'height', 'mobileHeight', 'marginLeft'];
 
+    /** The props a rule .Button gives the button; its other declarations are CSS of the link (buttonRules()) */
+    private const BUTTON_PROPS = ['padding', 'mobilePadding', 'background', 'darkBackground', 'color', 'darkColor', 'border', 'darkBorder', 'radius', 'align'];
+
     /** The tags that are around every box in the HTML: body .card, table .card */
     private const FRAME_TAGS = ['html', 'body', 'table', 'tbody', 'tr', 'td', 'center'];
 
@@ -160,11 +163,7 @@ final class CssClassProps
         $rules = [];
         foreach (CssParser::blocks($css) as [$prelude, $body]) {
             if (str_starts_with($prelude, '@media')) {
-                $mode = match (true) {
-                    1 === preg_match('/prefers-color-scheme\s*:\s*dark/i', $prelude) => 'dark',
-                    1 === preg_match('/max-width/i', $prelude) => 'mobile',
-                    default => null,
-                };
+                $mode = self::mediaMode($prelude);
                 if (null === $mode) {
                     continue;
                 }
@@ -177,6 +176,81 @@ final class CssClassProps
         }
 
         return $rules;
+    }
+
+    /**
+     * The stylesheets of the application as the inliner takes them: .a > .b as .a .b, and what a rule .Button says of
+     * the text of the buttons on their links.
+     */
+    public static function forInliner(string $css): string
+    {
+        $css = self::childToDescendant($css);
+
+        return self::buttonRules($css).$css;
+    }
+
+    /**
+     * .Button { padding: 14px; font-size: 17px; } → .lp-button { font-size: 17px; }: no tag has the class Button, and
+     * what is not a prop of the button (its font, letter-spacing, :hover) was in no e-mail. As a class of the tag gives
+     * it to the link. Before the other rules: a class of the tag wins over the look of all the buttons.
+     */
+    private static function buttonRules(string $css, string $mode = ''): string
+    {
+        if (!str_contains($css, '.Button')) {
+            return '';
+        }
+        $result = '';
+        foreach (CssParser::blocks($css) as [$prelude, $body]) {
+            if (str_starts_with($prelude, '@media')) {
+                $rules = self::buttonRules($body, self::mediaMode($prelude) ?? 'other');
+                $result .= '' !== $rules ? $prelude." {\n".$rules."}\n" : '';
+                continue;
+            }
+            if (str_starts_with($prelude, '@')) {
+                continue;
+            }
+            foreach (CssParser::selectors($prelude) as $selector) {
+                $link = (string) preg_replace('/\.Button(?![\w-])/', '.'.CssClass::of('button'), trim($selector), -1, $count);
+                if (0 === $count) {
+                    continue;
+                }
+                // The props are read of the selectors of classes only, not of .Button:hover
+                $declarations = 'other' === $mode || null === self::chain(trim($selector)) ? trim($body) : self::withoutButtonProps($body, $mode);
+                $result .= '' !== $declarations ? $link.' { '.$declarations." }\n" : '';
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param ''|'mobile'|'dark' $mode
+     */
+    private static function withoutButtonProps(string $declarations, string $mode): string
+    {
+        $kept = [];
+        // Not a ; of url(data:image/png;base64,...) or of a string
+        foreach (preg_split('/;(?![^(]*\))(?=(?:[^"]*"[^"]*")*[^"]*$)/', $declarations) ?: [] as $declaration) {
+            $props = self::props($declaration, $mode);
+            // null: a value the engine cannot read is left to the CSS
+            if ('' !== trim($declaration) && ([] === $props || \in_array(null, $props, true) || [] !== array_diff(array_keys($props), self::BUTTON_PROPS))) {
+                $kept[] = trim($declaration).';';
+            }
+        }
+
+        return implode(' ', $kept);
+    }
+
+    /**
+     * @return 'mobile'|'dark'|null
+     */
+    private static function mediaMode(string $prelude): ?string
+    {
+        return match (true) {
+            1 === preg_match('/prefers-color-scheme\s*:\s*dark/i', $prelude) => 'dark',
+            1 === preg_match('/max-width/i', $prelude) => 'mobile',
+            default => null,
+        };
     }
 
     /**

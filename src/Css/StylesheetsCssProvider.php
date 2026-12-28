@@ -24,7 +24,7 @@ final class StylesheetsCssProvider implements CssProviderInterface, HeadCssInter
     public function getCss(string $html): string
     {
         // .a > .b as .a .b: the boxes are in tables in the HTML, as CssClassProps reads it; var(--color-x) as its color
-        $css = CssClassProps::childToDescendant($this->stylesheets->css());
+        $css = CssClassProps::forInliner($this->stylesheets->css());
 
         return null !== $this->themes ? $this->themes->current()->resolveVariables($css) : $css;
     }
@@ -36,6 +36,6 @@ final class StylesheetsCssProvider implements CssProviderInterface, HeadCssInter
             return '';
         }
 
-        return $this->themes->current()->darkCssOf(CssInliner::usedRules($html, CssClassProps::childToDescendant($css)));
+        return $this->themes->current()->darkCssOf(CssInliner::usedRules($html, CssClassProps::forInliner($css)));
     }
 }

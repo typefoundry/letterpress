@@ -121,7 +121,7 @@ final class PropsResolver
         ];
         // The defaults of the component in the CSS: a rule of its name as a class, .Button { border-radius: 999px; },
         // .hero .Button inside a box with the class hero; over components: of the theme, under the rest. No tag has
-        // the class Button: the rule is read here only, never inlined
+        // the class Button: the rest of its rule goes to the link (CssClassProps::forInliner())
         if ($box && null !== $css) {
             $defaults = [];
             foreach ($css->propsOf($component, $ancestors, 'Button' === $component ? 'a' : 'td', $theme) as $name => $value) {
