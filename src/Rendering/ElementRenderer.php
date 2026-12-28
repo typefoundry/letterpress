@@ -5,6 +5,7 @@ namespace Typefoundry\Letterpress\Rendering;
 use Typefoundry\Letterpress\Component\BuiltinComponents;
 use Typefoundry\Letterpress\Component\ComponentAttributes;
 use Typefoundry\Letterpress\Component\ComponentRegistry;
+use Typefoundry\Letterpress\Component\ConstructorComponentFactory;
 use Typefoundry\Letterpress\Component\PropsMounter;
 use Typefoundry\Letterpress\Component\PropsPipeline;
 use Typefoundry\Letterpress\Component\PropsResolver;
@@ -178,7 +179,7 @@ final class ElementRenderer
         // The props of the object, as for the Twig adapter (a required one, a wrong type: an error); the rest are the
         // HTML attributes of the root tag, their data neutralized, escaped when printed
         $props = array_map(fn (mixed $value): mixed => $value instanceof Trusted ? $this->escaper->trust($value->value) : $value, $props);
-        $component = new $class();
+        $component = PropsMounter::create($name, $class, $props, new ConstructorComponentFactory());
         $attributes = [...PropsMounter::mount($name, $component, $props), ...$resolved['attributes']];
         $this->propsPipeline->check($name, $class, array_map('strval', array_keys($attributes)), $props, $classProps);
         $attributes = array_map(fn (mixed $value): mixed => \is_string($value) ? $this->escaper->neutralize($value) : $value, $attributes);

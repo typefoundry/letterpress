@@ -57,6 +57,35 @@ final class ComponentRegistry
     }
 
     /**
+     * The component of an object printed in a template, {{ block }}: its class need not be registered.
+     */
+    public function ofObject(object $component): ComponentMetadata
+    {
+        $metadata = self::metadataOf($component::class, $this->anonymousTemplateDirectory, $this->templateSuffix);
+        if (!isset($this->components[$metadata->name])) {
+            $this->add($metadata);
+        }
+        $registered = $this->components[$metadata->name];
+        if ($registered->class !== $component::class) {
+            throw new \LogicException(\sprintf('E-mail component "%s" is %s, not %s: give one of them another name, #[AsEmailComponent(name: "…")]', $metadata->name, $registered->class ?? $registered->template, $component::class));
+        }
+
+        return $registered;
+    }
+
+    /**
+     * Whether an object is a component: with #[AsEmailComponent], printed by {{ block }}.
+     *
+     * @phpstan-assert-if-true object $value
+     */
+    public static function isComponent(mixed $value): bool
+    {
+        static $classes = [];
+
+        return \is_object($value) && $classes[$value::class] ??= [] !== (new \ReflectionClass($value))->getAttributes(AsEmailComponent::class);
+    }
+
+    /**
      * The components registered with a class or a template; the anonymous ones are found by get() on demand.
      *
      * @return array<string, ComponentMetadata> name → metadata

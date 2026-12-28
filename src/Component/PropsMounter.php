@@ -31,9 +31,12 @@ final class PropsMounter
         $reflection = self::reflection($class);
 
         $props = [];
+        foreach (self::constructorProps($class) as $parameter) {
+            $props[$parameter->getName()] = self::isBool($parameter->getType());
+        }
         if ($reflection->hasMethod('mount')) {
             foreach ($reflection->getMethod('mount')->getParameters() as $parameter) {
-                $props[$parameter->getName()] = self::isBool($parameter->getType());
+                $props[$parameter->getName()] ??= self::isBool($parameter->getType());
             }
         }
         foreach ($reflection->getProperties(\ReflectionProperty::IS_PUBLIC) as $property) {
@@ -43,6 +46,71 @@ final class PropsMounter
         }
 
         return self::$props[$class] = $props;
+    }
+
+    /**
+     * The data a component takes in its constructor, __construct(public array $items): all its arguments are public
+     * properties. Such a component is made in PHP too: new Cart($items). A constructor with anything else takes
+     * services, it is of the factory.
+     *
+     * @param class-string $class
+     *
+     * @return list<\ReflectionParameter>
+     */
+    public static function constructorProps(string $class): array
+    {
+        $parameters = self::reflection($class)->getConstructor()?->getParameters() ?? [];
+        foreach ($parameters as $parameter) {
+            if (!$parameter->isPromoted() || !self::reflection($class)->getProperty($parameter->getName())->isPublic()) {
+                return [];
+            }
+        }
+
+        return $parameters;
+    }
+
+    /**
+     * The object of a tag: its constructor takes the props of its arguments, they are removed from $props.
+     *
+     * @param class-string         $class
+     * @param array<string, mixed> $props
+     */
+    public static function create(string $name, string $class, array &$props, ComponentFactoryInterface $factory): object
+    {
+        $arguments = [];
+        $missing = null;
+        $parameters = self::constructorProps($class);
+        foreach ($parameters as $parameter) {
+            if (\array_key_exists($parameter->getName(), $props)) {
+                $arguments[$parameter->getName()] = $props[$parameter->getName()];
+            } elseif (!$parameter->isDefaultValueAvailable()) {
+                $missing ??= $parameter;
+            }
+        }
+        if ([] === $parameters) {
+            return $factory->create($class);
+        }
+        if (null !== $missing) {
+            $required = \sprintf('E-mail component "%s" requires the "%s" prop', $name, PropsResolver::templateName($missing->getName()));
+            // public readonly Prices $prices: a service, if the container knows it
+            if ([] === $arguments && $missing->getType() instanceof \ReflectionNamedType && !$missing->getType()->isBuiltin()) {
+                try {
+                    return $factory->create($class);
+                } catch (\Throwable $exception) {
+                    throw new \InvalidArgumentException($required, 0, $exception);
+                }
+            }
+
+            throw new \InvalidArgumentException($required);
+        }
+        try {
+            $component = new $class(...$arguments);
+        } catch (\TypeError $exception) {
+            throw new \InvalidArgumentException(\sprintf('The props of e-mail component "%s": %s', $name, $exception->getMessage()), 0, $exception);
+        }
+        $props = array_diff_key($props, $arguments);
+
+        return $component;
     }
 
     /**
@@ -86,14 +154,21 @@ final class PropsMounter
             unset($props[$propName]);
         }
 
-        // A public property without a default that no prop gave: a component whose prop has no default
-        foreach ($class->getProperties(\ReflectionProperty::IS_PUBLIC) as $property) {
+        self::checkRequired($name, $component);
+
+        return $props;
+    }
+
+    /**
+     * A public property without a default that no prop gave: a component whose prop has no default.
+     */
+    public static function checkRequired(string $name, object $component): void
+    {
+        foreach (self::reflection($component::class)->getProperties(\ReflectionProperty::IS_PUBLIC) as $property) {
             if (!$property->isStatic() && !$property->isInitialized($component)) {
                 throw new \InvalidArgumentException(\sprintf('E-mail component "%s" requires the "%s" prop', $name, PropsResolver::templateName($property->getName())));
             }
         }
-
-        return $props;
     }
 
     /**

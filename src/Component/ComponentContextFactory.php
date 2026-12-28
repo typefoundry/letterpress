@@ -47,13 +47,19 @@ final class ComponentContextFactory
         return null === $class ? null : PropsMounter::propsOf($class);
     }
 
+    public function ofObject(object $component): ComponentMetadata
+    {
+        return $this->registry->ofObject($component);
+    }
+
     /**
      * @param array<string, mixed> $props
      * @param array<string, mixed> $outerContext
+     * @param object|null          $object       the component itself, made by the application: {{ block }}
      *
      * @return array<string, mixed>
      */
-    public function create(string $name, array $props, array $outerContext): array
+    public function create(string $name, array $props, array $outerContext, ?object $object = null): array
     {
         $metadata = $this->registry->get($name);
 
@@ -66,10 +72,16 @@ final class ComponentContextFactory
                 static fn (mixed $value): bool => \is_scalar($value) || $value instanceof \Stringable,
             );
         } else {
-            $component = BuiltinComponents::isBuiltinClass($metadata->class)
-                ? new ($metadata->class)()
-                : $this->factory->create($metadata->class);
-            $attributes = PropsMounter::mount($name, $component, $props);
+            if (null !== $object) {
+                $component = $object;
+                $attributes = [];
+                PropsMounter::checkRequired($name, $component);
+            } else {
+                $component = BuiltinComponents::isBuiltinClass($metadata->class)
+                    ? new ($metadata->class)()
+                    : PropsMounter::create($name, $metadata->class, $props, $this->factory);
+                $attributes = PropsMounter::mount($name, $component, $props);
+            }
             // From outside the class: the public properties only
             $variables = get_object_vars($component);
             // A built-in component is a frame: <Column> in the template of a component keeps its "this"

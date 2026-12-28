@@ -62,6 +62,14 @@ final class DataEscaper
     }
 
     /**
+     * The template engine of the e-mail being rendered.
+     */
+    public function syntax(): ?TemplateSyntax
+    {
+        return end($this->syntaxes) ?: null;
+    }
+
+    /**
      * A string written in the template: it is not escaped when printed.
      */
     public function trust(string $text): string
